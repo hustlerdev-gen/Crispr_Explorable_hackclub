@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crispr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+</head>
+
+<style>
+    body{
+        background-color: black;
+        margin: 0px;
+    }
+
+    .main_card{
+        background-color: white;
+        width: 100%;
+        min-height: 100vh;
+        font-family: "Lora", serif;
+        font-style: normal;
+        padding-top: 30px;
+        padding-bottom: 50px;
+        box-sizing: border-box;
+    }
+
+    h1{
+        font-size: 50px;
+        text-align: center;
+    }
+
+    .text_card{
+        padding: 0px 300px;
+    }
+
+    h2{
+        font-size: 28px;
+        margin-top: 60px;
+    }
+
+    p{
+        font-size: 17px;
+        line-height: 1.8;
+    }
+
+    .divider{
+        margin: 70px 300px;
+        border-top: 1px solid #ddd;
+    }
+
+    .experiment{
+        padding: 0px 150px;
+    }
+
+    .editor{
+        display: flex;
+        gap: 30px;
+        margin-top: 40px;
+    }
+
+    .trait_card{
+        border: 1px solid #ccc;
+        padding: 20px;
+        width: 50%;
+        box-sizing: border-box;
+    }
+
+    .trait{
+        background-color: #f4f4f4;
+        border: 1px solid #ccc;
+        padding: 15px;
+        margin: 15px 0px;
+        cursor: grab;
+    }
+
+    .trait:hover{
+        background-color: #e5e5e5;
+    }
+
+    .trait small{
+        display: block;
+        color: #777;
+        margin-top: 5px;
+    }
+
+    .drop_zone{
+        border: 2px dashed #999;
+        padding: 20px;
+        min-height: 200px;
+    }
+
+    .drop_zone.drag_over{
+        background-color: #f0f5f8;
+        border-color: #456879;
+    }
+
+    .applied_trait{
+        background-color: #eee;
+        padding: 10px;
+        margin: 10px 0px;
+        font-size: 14px;
+    }
+
+    .animal_display{
+        text-align: center;
+        margin-top: 50px;
+    }
+
+    .animal{
+        font-size: 100px;
+    }
+
+    button{
+        background-color: black;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        font-family: "Lora", serif;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    button:hover{
+        background-color: #333;
+    }
+
+    /* DNA visualisation */
+    .dna_section{
+        margin: 60px 150px 0px 150px;
+        padding: 30px;
+        background-color: #101820;
+        color: white;
+        text-align: center;
+    }
+
+    .dna_section h3{
+        font-size: 23px;
+    }
+
+    .dna_text{
+        color: #b8c2c9;
+        font-size: 14px;
+    }
+
+    .dna_container{
+        position: relative;
+        margin: 30px auto;
+        max-width: 850px;
+        background-color: #172630;
+        padding: 20px;
+        border: 1px solid #40515c;
+        box-sizing: border-box;
+    }
+
+    #dna_strnad{
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+    }
+
+    .dna_pair{
+        stroke-width: 2.5;
+        cursor: pointer;
+        transition: stroke-width 0.2s, opacity 0.2s;
+    }
+
+    .dna_pair:hover{
+        stroke-width: 6;
+        opacity: 1;
+    }
+
+    .dna_tooltip{
+        display: none;
+        background-color: #263944;
+        border: 1px solid #6d8795;
+        padding: 15px;
+        margin-top: 15px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .dna_tooltip span{
+        display: block;
+        margin-top: 8px;
+        color: #a9d8ff;
+        font-family: monospace;
+        letter-spacing: 2px;
+    }
+
+    .dna_tooltip .new_seq{
+        color: #ffc17e;
+    }
+
+    .dna_legend{
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #bbb;
+        margin-top: 15px;
+    }
+
+    .dna_dot{
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+    }
+
+    .original_dot{
+        background-color: #54a9db;
+    }
+
+    .added_dot{
+        background-color: #e8a35c;
+    }
+
+    .dna_status{
+        color: #d1dbe0;
+        font-size: 13px;
+    }
+
+    @media(max-width: 900px){
+        .text_card{
+            padding: 0px 60px;
+        }
+
+        .experiment{
+            padding: 0px 40px;
+        }
+
+        .dna_section{
+            margin: 50px 40px 0px 40px;
+        }
+
+        .divider{
+            margin: 60px 60px;
+        }
+    }
+
+    @media(max-width: 700px){
+        h1{
+            font-size: 40px;
+        }
+
+        .text_card{
+            padding: 0px 30px;
+        }
+
+        .experiment{
+            padding: 20px;
+        }
+
+        .editor{
+            flex-direction: column;
+        }
+
+        .trait_card{
+            width: auto;
+        }
+
+        .dna_section{
+            margin: 40px 20px 0px 20px;
+            padding: 15px;
+        }
+
+        .divider{
+            margin: 50px 30px;
+        }
+    }
+</style>
+
+<script>
+
+    let selected_traits = [];
+
+    let dna_chages = {};
+
+    let dna_original = [
+        "ATGC", "CGTA", "GCTA", "TACG",
+        "AGTC", "CTAG", "GTCA", "TACG",
+        "CGAT", "ATCG", "GATC", "TCGA",
+        "AGCT", "TGCA", "CATG", "GTAC"
+    ];
+
+    function apply_trait(trait_name){
+
+        if(selected_traits.includes(trait_name)){
+            return;
+        }
+
+        selected_traits.push(trait_name);
+
+        let names = {
+            colour: "Coat pigmentation",
+            ears: "Ear structure",
+            tail: "Tail adaptation",
+            fur: "Fur insulation"
+        };
+
+        let trait_box = document.createElement("div");
+        trait_box.className = "applied_trait";
+        trait_box.innerHTML = "✓ " + names[trait_name];
+
+        document.getElementById("drop_zone").appendChild(trait_box);
+
+        change_animal();
+
+    }
+
+    function change_animal(){
+
+        let animal = document.getElementById("animal");
+        let description = document.getElementById("animal_text");
+
+        let changes = [];
+
+        animal.innerHTML = "🦊";
+        animal.style.filter = "none";
+
+        if(selected_traits.includes("colour")){
+            animal.style.filter = "hue-rotate(170deg)";
+            changes.push("different coat pigmentation");
+        }
+
+        if(selected_traits.includes("ears")){
+            animal.innerHTML = "🐰";
+            changes.push("modified ear structure");
+        }
+
+        if(selected_traits.includes("tail")){
+            changes.push("modified tail");
+        }
+
+        if(selected_traits.includes("fur")){
+            changes.push("increased fur insulation");
+        }
+
+        if(changes.length == 0){
+            description.innerHTML = "An unmodified organism.";
+        }
+        else{
+            description.innerHTML = "Your organism now has " + changes.join(", ") + ".";
+        }
+
+        update_dna();
+
+    }
+
+    function reset_animal(){
+
+        selected_traits = [];
+
+        document.getElementById("drop_zone").innerHTML = "Drop DNA traits here";
+        change_animal();
+
+    }
+
+    function drag_start(event){
+        event.dataTransfer.setData("text", event.target.dataset.trait);
+    }
+
+    function allow_drop(event){
+        event.preventDefault();
+        document.getElementById("drop_zone").classList.add("drag_over");
+    }
+
+    function drop_trait(event){
+        event.preventDefault();
+
+        document.getElementById("drop_zone").classList.remove("drag_over");
+
+        let trait_name = event.dataTransfer.getData("text");
+
+        if(trait_name){
+            apply_trait(trait_name);
+        }
+    }
+
+    function update_dna(){
+
+        dna_chages = {};
+
+        let positions = {
+            colour: [2,3,4],
+            ears: [6,7,8],
+            tail: [10,11],
+            fur: [13,14,15]
+        };
+
+        let sample_sequences = {
+            colour: ["GCTA", "ATGC", "CGTA"],
+            ears: ["TACG", "GCAT", "ATCG"],
+            tail: ["CGAT", "TAGC"],
+            fur: ["AGCT", "TCGA", "GATC"]
+        };
+
+        selected_traits.forEach(function(trait){
+
+            let selected_positions = positions[trait];
+
+            selected_positions.forEach(function(position, i){
+                dna_chages[position] = sample_sequences[trait][i];
+            });
+
+        });
+
+        draw_dna();
+
+        let count = Object.keys(dna_chages).length;
+
+        document.getElementById("dna_status").innerHTML =
+        count + " simulated DNA segments modified. These sequences are illustrative only.";
+
+    }
+
+    function draw_dna(){
+
+        let svg = document.getElementById("dna_strnad");
+
+        let dna_html = "";
+        let line1 = "";
+        let line2 = "";
+
+        for(let i = 0; i < 16; i++){
+
+            let x = 35 + (i * 48);
+            let angle = i * 0.8;
+            let y1 = 110 + Math.sin(angle) * 65;
+            let y2 = 110 - Math.sin(angle) * 65;
+
+            let modified = dna_chages[i] !== undefined;
+            let strand_colour = modified ? "#e8a35c" : "#54a9db";
+
+            dna_html += `
+                <line x1="${x}" y1="${y1}"
+                x2="${x}" y2="${y2}"
+                stroke="${strand_colour}"
+                opacity="0.9"
+                class="dna_pair"
+                onmouseenter="show_dna(${i})"
+                onfocus="show_dna(${i})"
+                tabindex="0"
+                />
+
+                <circle cx="${x}" cy="${y1}" r="5"
+                fill="#54a9db"/>
+
+                <circle cx="${x}" cy="${y2}" r="5"
+                fill="${modified ? '#e8a35c' : '#54a9db'}"/>
+            `;
+
+        }
+
+        for(let i = 0; i <= 160; i++){
+
+            let x = 35 + (i * 4.5);
+            let angle = i * 0.08;
+
+            let y1 = 110 + Math.sin(angle) * 65;
+            let y2 = 110 - Math.sin(angle) * 65;
+
+            line1 += (i == 0 ? "M" : "L") + x + " " + y1 + " ";
+            line2 += (i == 0 ? "M" : "L") + x + " " + y2 + " ";
+
+        }
+
+        svg.innerHTML = `
+            <path d="${line1}" fill="none" stroke="#54a9db"
+            stroke-width="4"/>
+
+            <path d="${line2}" fill="none" stroke="#e8a35c"
+            stroke-width="4"/>
+
+            ${dna_html}
+        `;
+
+    }
+
+    function show_dna(index){
+
+        let tooltip = document.getElementById("dna_tooltip");
+        let original = dna_original[index];
+        let modified = dna_chages[index] !== undefined;
+        let new_sequence = modified ? dna_chages[index] : original;
+
+        tooltip.style.display = "block";
+
+        tooltip.innerHTML = `
+            <strong>DNA segment ${index + 1}</strong>
+            <span>Original DNA: ${original}</span>
+            <span class="new_seq">${modified ? "Simulated modified DNA: " + new_sequence : "Current DNA: " + original}</span>
+            <p>${modified ?
+                "This segment is highlighted because a fictional trait modification has been selected." :
+                "This segment remains unchanged in the current experiment."}
+            </p>
+        `;
+
+    }
+
+    function hide_dna(){
+        document.getElementById("dna_tooltip").style.display = "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", function(){
+        draw_dna();
+    });
+
+</script>
+
+<body>
+
+    <div class="main_card">
+
+        <h1>Crispr</h1>
+
+        <div class="text_card">
+
+            <h2>What is Crispr?</h2>
+
+            <p>
+                Crispr is a gene-editing technology that allows scientists
+                to make specific changes to an organism's DNA. It is based
+                on a natural defence mechanism found in bacteria, which
+                helps them recognise and defend against certain viruses.
+                Scientists have adapted this system to edit genetic material.
+            </p>
+
+            <h2>How does Crispr work?</h2>
+
+            <p>
+                The CRISPR-Cas9 system uses two main components: guide RNA
+                and the Cas9 enzyme. The guide RNA identifies a specific
+                DNA sequence and directs Cas9 towards it. Cas9 then cuts
+                the DNA at that location. The cell's natural repair system
+                responds to the cut, allowing scientists to introduce or
+                study specific genetic changes.
+            </p>
+
+            <p>
+                Think of DNA as an instruction manual for an organism.
+                CRISPR gives scientists a way to locate a particular
+                instruction and make a targeted edit.
+            </p>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="experiment">
+
+            <h2>Experiment: Modify an organism</h2>
+
+            <p>
+                DNA influences many of an organism's characteristics.
+                Drag the different DNA trait modules into the editor
+                and see how your fictional organism changes.
+            </p>
+
+            <div class="editor">
+
+                <div class="trait_card">
+
+                    <h3>Available DNA traits</h3>
+
+                    <div class="trait" draggable="true"
+                    data-trait="colour" ondragstart="drag_start(event)">
+                        Coat pigmentation
+                        <small>Changes the organism's coat colour.</small>
+                    </div>
+
+                    <div class="trait" draggable="true"
+                    data-trait="ears" ondragstart="drag_start(event)">
+                        Ear structure
+                        <small>Changes the appearance of its ears.</small>
+                    </div>
+
+                    <div class="trait" draggable="true"
+                    data-trait="tail" ondragstart="drag_start(event)">
+                        Tail adaptation
+                        <small>Changes the animal's tail.</small>
+                    </div>
+
+                    <div class="trait" draggable="true"
+                    data-trait="fur" ondragstart="drag_start(event)">
+                        Fur insulation
+                        <small>Changes its cold-weather adaptation.</small>
+                    </div>
+
+                </div>
+
+                <div class="trait_card">
+
+                    <h3>Genome editor</h3>
+
+                    <p>Drag your selected traits into this area.</p>
+
+                    <div class="drop_zone" id="drop_zone"
+                    ondragover="allow_drop(event)"
+                    ondragleave="this.classList.remove('drag_over')"
+                    ondrop="drop_trait(event)">
+                        Drop DNA traits here
+                    </div>
+
+                    <button onclick="reset_animal()">Reset organism</button>
+
+                </div>
+
+            </div>
+
+            <div class="animal_display">
+
+                <div class="animal" id="animal">🦊</div>
+
+                <h3>Your modified organism</h3>
+
+                <p id="animal_text">
+                    An unmodified organism.
+                </p>
+
+            </div>
+
+            <div class="dna_section">
+
+                <h3>Visualising your modified genome</h3>
+
+                <p class="dna_text">
+                    Hover over the DNA segments to investigate the
+                    original genetic information and the simulated changes.
+                </p>
+
+                <div class="dna_container">
+
+                    <svg id="dna_strnad" viewBox="0 0 800 250"
+                    preserveAspectRatio="xMidYMid meet" aria-label="Interactive illustrative DNA double helix"
+                    onmouseleave="hide_dna()">
+                    </svg>
+
+                    <div class="dna_legend">
+
+                        <div>
+                            <span class="dna_dot original_dot"></span>
+                            Original DNA
+                        </div>
+
+                        <div>
+                            <span class="dna_dot added_dot"></span>
+                            Added DNA
+                        </div>
+
+                    </div>
+
+                    <div class="dna_tooltip" id="dna_tooltip">
+                        Hover over a DNA segment to inspect it.
+                    </div>
+
+                </div>
+
+                <p class="dna_status" id="dna_status">
+                    No genetic modifications applied. These sequences are illustrative only.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="text_card">
+
+            <h2>CRISPR and space exploration</h2>
+
+            <p>
+                Space presents several challenges to living organisms,
+                including radiation, extreme temperatures, limited water
+                and restricted resources. CRISPR could help scientists
+                investigate biological adaptations that may support
+                long-duration space exploration.
+            </p>
+
+            <p>
+                For example, researchers could investigate crops that
+                use water more efficiently, tolerate harsh environments
+                and produce food with fewer resources. Genetically
+                modified microorganisms could also potentially help
+                recycle nutrients and process waste in space habitats.
+            </p>
+
+            <h2>Limitations and ethical concerns</h2>
+
+            <p>
+                CRISPR is not a perfect technology. Genetic changes can
+                sometimes have unintended effects, and complex traits
+                are often controlled by multiple genes. There are also
+                ethical and environmental concerns surrounding genetic
+                modification.
+            </p>
+
+            <h2>The future</h2>
+
+            <p>
+                CRISPR could become an important part of humanity's
+                future in space. By understanding and modifying
+                biological systems, scientists may be able to make
+                long-duration missions more sustainable and reduce
+                humanity's dependence on resources from Earth.
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
